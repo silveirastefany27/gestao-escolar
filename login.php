@@ -9,6 +9,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $senha = trim($_POST['senha'] ?? "");
 
     if ($email !== "" && $senha !== "") {
+        // Busca usuário
         $sql = "SELECT * FROM usuarios WHERE email = ?";
         $stmt = $conn->prepare($sql);
         $stmt->bind_param("s", $email);
@@ -22,11 +23,39 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 $_SESSION['id_usuario'] = $usuario['id_usuario'];
                 $_SESSION['tipo_usuario'] = $usuario['tipo_usuario'];
 
+                // Se for aluno, faz JOIN para pegar id_aluno
                 if ($usuario['tipo_usuario'] == 'aluno') {
+                    $sqlAluno = "SELECT a.id_aluno 
+                                 FROM alunos a 
+                                 INNER JOIN usuarios u ON a.id_usuario = u.id_usuario 
+                                 WHERE u.id_usuario = ?";
+                    $stmtAluno = $conn->prepare($sqlAluno);
+                    $stmtAluno->bind_param("i", $usuario['id_usuario']);
+                    $stmtAluno->execute();
+                    $resultAluno = $stmtAluno->get_result();
+                    if ($resultAluno->num_rows == 1) {
+                        $aluno = $resultAluno->fetch_assoc();
+                        $_SESSION['id_aluno'] = $aluno['id_aluno'];
+                    }
                     header("Location: aluno/portal_aluno.php");
+
+                // Se for professor, faz JOIN para pegar id_professor
                 } elseif ($usuario['tipo_usuario'] == 'professor') {
+                    $sqlProf = "SELECT p.id_professor 
+                                FROM professores p 
+                                INNER JOIN usuarios u ON p.id_usuario = u.id_usuario 
+                                WHERE u.id_usuario = ?";
+                    $stmtProf = $conn->prepare($sqlProf);
+                    $stmtProf->bind_param("i", $usuario['id_usuario']);
+                    $stmtProf->execute();
+                    $resultProf = $stmtProf->get_result();
+                    if ($resultProf->num_rows == 1) {
+                        $prof = $resultProf->fetch_assoc();
+                        $_SESSION['id_professor'] = $prof['id_professor'];
+                    }
                     header("Location: professor/portal_professor.php");
                 }
+
                 exit;
             } else {
                 $erro = "Senha incorreta!";
@@ -37,6 +66,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     }
 }
 ?>
+
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>

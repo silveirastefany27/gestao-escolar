@@ -7,17 +7,22 @@ if (!isset($_SESSION['tipo_usuario']) || $_SESSION['tipo_usuario'] != 'aluno') {
     exit;
 }
 
-// Pegando id do aluno da sessão
+// Agora usamos id_aluno salvo na sessão
 $id_aluno = $_SESSION['id_aluno'] ?? null;
 
-$sql = "SELECT nome, email, data_nascimento, telefone 
-FROM alunos WHERE id_aluno = ?";
-$stmt = $conn->prepare($sql);
-$stmt->bind_param("i", $id_aluno);
-$stmt->execute();
-$result = $stmt->get_result();
-$aluno = $result->fetch_assoc();
+if ($id_aluno) {
+    $sql = "SELECT nome, email, data_nascimento, telefone 
+            FROM alunos WHERE id_aluno = ?";
+    $stmt = $conn->prepare($sql);
+    $stmt->bind_param("i", $id_aluno);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    $aluno = $result->fetch_assoc();
+} else {
+    $aluno = null;
+}
 ?>
+
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
